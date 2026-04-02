@@ -10,12 +10,12 @@ const pageTransition = {
   transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
 }
 
-export function MainLayout() {
+export function MainLayout({ helpOpen, setHelpOpen }) {
   const location = useLocation()
 
   return (
     <div className="flex min-h-svh min-w-0 bg-slate-50 transition-colors duration-300 dark:bg-slate-950">
-      <Sidebar />
+      <Sidebar helpOpen={helpOpen} setHelpOpen={setHelpOpen} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopNavbar />
         <main className="flex-1 overflow-x-auto px-4 py-6 sm:px-6 lg:px-10 lg:py-10">

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import {
   CartesianGrid,
   Cell,
@@ -27,6 +27,214 @@ import { selectAllTransactions } from '../features/transactions/transactionsSlic
 import { setBudgetCap, selectBudgetCaps } from '../features/budgets/budgetsSlice'
 import { selectIsAdmin } from '../features/user/userSlice'
 import { BUDGET_KEYS, getBudgetMonthPrefix, spentByBudgetBucket } from '../utils/budgets'
+
+function GlassCard({ card, cardLift, fadeIn }) {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const [isHovered, setIsHovered] = useState(false)
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    setMousePosition({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    })
+  }
+
+  return (
+    <motion.div
+      variants={fadeIn}
+      {...cardLift}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{
+        '--x': `${mousePosition.x}px`,
+        '--y': `${mousePosition.y}px`,
+      }}
+    >
+      <div
+        className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br ${card.gradient} p-5 text-white shadow-lg shadow-slate-900/10 transition-all duration-300 hover:shadow-2xl hover:shadow-sky-900/20 dark:shadow-slate-950/40 ${
+          isHovered ? 'glass-card-hover' : ''
+        }`}
+      >
+        {/* Strong glass glow effect with contrasting colors */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            background: `radial-gradient(circle at var(--x) var(--y), 
+              rgba(255, 255, 255, 0.4) 0%, 
+              rgba(255, 255, 255, 0.25) 15%, 
+              rgba(255, 255, 255, 0.15) 30%, 
+              rgba(147, 51, 234, 0.1) 50%, 
+              transparent 70%)`,
+          }}
+          aria-hidden
+        />
+        {/* Additional contrasting glow */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            background: `radial-gradient(circle at var(--x) var(--y), 
+              rgba(59, 130, 246, 0.2) 0%, 
+              rgba(139, 92, 246, 0.15) 25%, 
+              rgba(236, 72, 153, 0.1) 50%, 
+              transparent 75%)`,
+          }}
+          aria-hidden
+        />
+        {/* Existing blur effect */}
+        <div
+          className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10 blur-2xl transition-opacity duration-300 group-hover:opacity-80"
+          aria-hidden
+        />
+        <div className="relative flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/80">{card.title}</p>
+            <p className="mt-2 text-2xl font-bold tracking-tight sm:text-[1.65rem]">{card.value}</p>
+            <p className="mt-1.5 text-xs text-white/75">{card.hint}</p>
+          </div>
+          <div className="shrink-0 rounded-xl bg-white/15 p-2.5 ring-1 ring-white/20 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 backdrop-blur-sm group-hover:bg-white/30 group-hover:ring-white/50">
+            {card.icon}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+function GlassChartWrapper({ children, className = "" }) {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const [isHovered, setIsHovered] = useState(false)
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    setMousePosition({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    })
+  }
+
+  return (
+    <div
+      className={`relative ${className}`}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{
+        '--x': `${mousePosition.x}px`,
+        '--y': `${mousePosition.y}px`,
+      }}
+    >
+      {/* Strong chart glow effect */}
+      <div
+        className={`pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 ${isHovered ? 'opacity-100' : ''}`}
+        style={{
+          background: `radial-gradient(circle at var(--x) var(--y), 
+            rgba(255, 255, 255, 0.15) 0%, 
+            rgba(59, 130, 246, 0.12) 20%, 
+            rgba(139, 92, 246, 0.08) 40%, 
+            rgba(236, 72, 153, 0.05) 60%, 
+            transparent 80%)`,
+        }}
+        aria-hidden
+      />
+      {children}
+    </div>
+  )
+}
+
+function GlassBudgetCard({ key: cardKey, cap, spent, remaining, over, pct, barColor, isAdmin, dispatch, i, cardLift }) {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const [isHovered, setIsHovered] = useState(false)
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    setMousePosition({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    })
+  }
+
+  return (
+    <motion.div
+      key={cardKey}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: i * 0.04, duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+      {...cardLift}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{
+        '--x': `${mousePosition.x}px`,
+        '--y': `${mousePosition.y}px`,
+      }}
+      className={`relative rounded-2xl border bg-white p-5 shadow-[var(--shadow-card)] transition-all duration-300 hover:shadow-[var(--shadow-card-hover)] dark:bg-slate-900/80 ${
+        over ? 'border-rose-300/80 dark:border-rose-500/50' : 'border-slate-100/90 dark:border-slate-800'
+      } ${isHovered ? 'glass-budget-hover' : ''}`}
+    >
+      {/* Strong budget card glow effect */}
+      <div
+        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background: `radial-gradient(circle at var(--x) var(--y), 
+            rgba(255, 255, 255, 0.2) 0%, 
+            rgba(59, 130, 246, 0.15) 20%, 
+            rgba(139, 92, 246, 0.1) 40%, 
+            rgba(236, 72, 153, 0.08) 60%, 
+            transparent 80%)`,
+        }}
+        aria-hidden
+      />
+      <div className="relative flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{cardKey}</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Spent <span className="font-semibold text-slate-800 dark:text-slate-200">{formatCurrency(spent)}</span>
+          </p>
+        </div>
+        {isAdmin ? (
+          <label className="flex shrink-0 flex-col items-end gap-0.5 text-right">
+            <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Cap</span>
+            <input
+              type="number"
+              min={0}
+              step={1}
+              value={cap}
+              onChange={(e) => dispatch(setBudgetCap({ key: cardKey, value: Number(e.target.value) || 0 }))}
+              className="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-sm font-semibold text-slate-800 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+            />
+          </label>
+        ) : (
+          <p className="text-right text-xs text-slate-500 dark:text-slate-400">
+            Cap{' '}
+            <span className="block font-semibold text-slate-800 dark:text-slate-200">{formatCurrency(cap)}</span>
+          </p>
+        )}
+      </div>
+
+      <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+        <motion.div
+          className={`h-full rounded-full ${barColor}`}
+          initial={{ width: 0 }}
+          animate={{ width: `${pct}%` }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        />
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className={over ? 'font-semibold text-rose-600 dark:text-rose-400' : 'text-slate-600 dark:text-slate-300'}>
+          {over ? `Over by ${formatCurrency(spent - cap)}` : `Remaining ${formatCurrency(remaining)}`}
+        </span>
+        {over ? (
+          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
+            Budget exceeded
+          </span>
+        ) : null}
+      </div>
+    </motion.div>
+  )
+}
 
 const cardLift = {
   whileHover: { y: -4, transition: { type: 'spring', stiffness: 400, damping: 28 } },
@@ -144,26 +352,7 @@ export function Dashboard() {
     <div className="space-y-8">
       <motion.div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" initial="hidden" animate="visible" variants={stagger}>
         {summaryCards.map((card) => (
-          <motion.div key={card.key} variants={fadeIn} {...cardLift}>
-            <div
-              className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br ${card.gradient} p-5 text-white shadow-lg shadow-slate-900/10 transition-shadow duration-300 hover:shadow-2xl hover:shadow-sky-900/20 dark:shadow-slate-950/40`}
-            >
-              <div
-                className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10 blur-2xl transition-opacity duration-300 group-hover:opacity-80"
-                aria-hidden
-              />
-              <div className="relative flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-white/80">{card.title}</p>
-                  <p className="mt-2 text-2xl font-bold tracking-tight sm:text-[1.65rem]">{card.value}</p>
-                  <p className="mt-1.5 text-xs text-white/75">{card.hint}</p>
-                </div>
-                <div className="shrink-0 rounded-xl bg-white/15 p-2.5 ring-1 ring-white/20 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
-                  {card.icon}
-                </div>
-              </div>
-            </div>
-          </motion.div>
+          <GlassCard key={card.key} card={card} cardLift={cardLift} fadeIn={fadeIn} />
         ))}
       </motion.div>
 
@@ -205,67 +394,20 @@ export function Dashboard() {
                   const barColor = over ? 'bg-rose-500' : pct > 85 ? 'bg-amber-400' : 'bg-emerald-500'
 
                   return (
-                    <motion.div
+                    <GlassBudgetCard
                       key={key}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.04, duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                      {...cardLift}
-                      className={`rounded-2xl border bg-white p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-card-hover)] dark:bg-slate-900/80 ${
-                        over ? 'border-rose-300/80 dark:border-rose-500/50' : 'border-slate-100/90 dark:border-slate-800'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{key}</p>
-                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                            Spent <span className="font-semibold text-slate-800 dark:text-slate-200">{formatCurrency(s)}</span>
-                          </p>
-                        </div>
-                        {isAdmin ? (
-                          <label className="flex shrink-0 flex-col items-end gap-0.5 text-right">
-                            <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Cap</span>
-                            <input
-                              type="number"
-                              min={0}
-                              step={1}
-                              value={cap}
-                              onChange={(e) => dispatch(setBudgetCap({ key, value: Number(e.target.value) || 0 }))}
-                              className="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-sm font-semibold text-slate-800 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
-                            />
-                          </label>
-                        ) : (
-                          <p className="text-right text-xs text-slate-500 dark:text-slate-400">
-                            Cap{' '}
-                            <span className="block font-semibold text-slate-800 dark:text-slate-200">{formatCurrency(cap)}</span>
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                        <motion.div
-                          className={`h-full rounded-full ${barColor}`}
-                          initial={{ width: 0 }}
-                          animate={{ width: `${pct}%` }}
-                          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                        />
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className={over ? 'font-semibold text-rose-600 dark:text-rose-400' : 'text-slate-600 dark:text-slate-300'}>
-                          {over ? `Over by ${formatCurrency(s - cap)}` : `Remaining ${formatCurrency(remaining)}`}
-                        </span>
-                        {over ? (
-                          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
-                            Budget exceeded
-                          </span>
-                        ) : pct >= 85 ? (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                            Near limit
-                          </span>
-                        ) : null}
-                      </div>
-                    </motion.div>
+                      cardKey={key}
+                      cap={cap}
+                      spent={s}
+                      remaining={remaining}
+                      over={over}
+                      pct={pct}
+                      barColor={barColor}
+                      isAdmin={isAdmin}
+                      dispatch={dispatch}
+                      i={i}
+                      cardLift={cardLift}
+                    />
                   )
                 })}
               </div>
@@ -279,7 +421,7 @@ export function Dashboard() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="rounded-2xl border border-slate-100/90 bg-white p-5 shadow-[var(--shadow-card)] transition-shadow duration-300 hover:shadow-[var(--shadow-card-hover)] dark:border-slate-800 dark:bg-slate-900/80 sm:p-6">
+              <GlassChartWrapper className="rounded-2xl border border-slate-100/90 bg-white p-5 shadow-[var(--shadow-card)] transition-shadow duration-300 hover:shadow-[var(--shadow-card-hover)] dark:border-slate-800 dark:bg-slate-900/80 sm:p-6">
                 <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Balance trend</h2>
@@ -320,7 +462,7 @@ export function Dashboard() {
                     </LineChart>
                   </ResponsiveContainer>
                 </motion.div>
-              </div>
+              </GlassChartWrapper>
             </motion.section>
 
             <motion.section
@@ -329,7 +471,7 @@ export function Dashboard() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.06 }}
             >
-              <div className="rounded-2xl border border-slate-100/90 bg-white p-5 shadow-[var(--shadow-card)] transition-shadow duration-300 hover:shadow-[var(--shadow-card-hover)] dark:border-slate-800 dark:bg-slate-900/80 sm:p-6">
+              <GlassChartWrapper className="rounded-2xl border border-slate-100/90 bg-white p-5 shadow-[var(--shadow-card)] transition-shadow duration-300 hover:shadow-[var(--shadow-card-hover)] dark:border-slate-800 dark:bg-slate-900/80 sm:p-6">
                 <div className="mb-2">
                   <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Spending by category</h2>
                   <p className="text-sm text-slate-500 dark:text-slate-400">This month</p>
@@ -366,7 +508,7 @@ export function Dashboard() {
                   </div>
                   <SpendingCategoryLegend data={spendingByCategory} />
                 </motion.div>
-              </div>
+              </GlassChartWrapper>
             </motion.section>
           </div>
         </div>

@@ -1,5 +1,80 @@
 import { GoalsSection } from '../components/goals/GoalsSection'
 import { formatCurrency, insightsMetrics, summary } from '../data/mockFinance'
+import { useState } from 'react'
+
+function GlassInsightsCard({ card, i }) {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const [isHovered, setIsHovered] = useState(false)
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    setMousePosition({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    })
+  }
+
+  return (
+    <article
+      className={`group relative overflow-hidden rounded-2xl border border-slate-100/90 bg-gradient-to-br ${card.accent} to-white p-5 shadow-[var(--shadow-card)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-slate-200/90 hover:shadow-[var(--shadow-card-hover)] dark:border-slate-800 dark:to-slate-900/90 dark:hover:border-slate-700 sm:p-6 ${
+        isHovered ? 'glass-insights-hover' : ''
+      }`}
+      style={{ 
+        animationDelay: `${80 + i * 70}ms`,
+        '--x': `${mousePosition.x}px`,
+        '--y': `${mousePosition.y}px`,
+      }}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      {/* Strong glass glow effect with contrasting colors */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background: `radial-gradient(circle at var(--x) var(--y), 
+            rgba(255, 255, 255, 0.35) 0%, 
+            rgba(255, 255, 255, 0.2) 15%, 
+            rgba(255, 255, 255, 0.1) 30%, 
+            rgba(59, 130, 246, 0.15) 50%, 
+            rgba(139, 92, 246, 0.08) 70%, 
+            transparent 85%)`,
+        }}
+        aria-hidden
+      />
+      {/* Additional contrasting glow */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background: `radial-gradient(circle at var(--x) var(--y), 
+            rgba(236, 72, 153, 0.12) 0%, 
+            rgba(168, 85, 247, 0.08) 25%, 
+            rgba(34, 197, 94, 0.06) 50%, 
+            transparent 75%)`,
+        }}
+        aria-hidden
+      />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(255_255_255_/_0.65),transparent_55%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+      <div
+        className="animate-fade-in-up relative flex flex-col"
+        style={{ animationDelay: `${80 + i * 70}ms` }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{card.title}</h3>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{card.subtitle}</p>
+          </div>
+          <div
+            className={`shrink-0 rounded-xl p-2.5 ring-1 transition-all duration-300 ease-out group-hover:scale-110 group-hover:rotate-3 backdrop-blur-sm group-hover:bg-opacity-80 group-hover:ring-opacity-80 ${card.iconWrap}`}
+          >
+            {card.icon}
+          </div>
+        </div>
+        <div className="relative mt-4">{card.content(insightsMetrics)}</div>
+      </div>
+    </article>
+  )
+}
 
 const cards = [
   {
@@ -135,30 +210,7 @@ export function Insights() {
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map((card, i) => (
-            <article
-              key={card.key}
-              className={`group relative overflow-hidden rounded-2xl border border-slate-100/90 bg-gradient-to-br ${card.accent} to-white p-5 shadow-[var(--shadow-card)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-slate-200/90 hover:shadow-[var(--shadow-card-hover)] dark:border-slate-800 dark:to-slate-900/90 dark:hover:border-slate-700 sm:p-6`}
-              style={{ animationDelay: `${80 + i * 70}ms` }}
-            >
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(255_255_255_/_0.65),transparent_55%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-              <div
-                className="animate-fade-in-up relative flex flex-col"
-                style={{ animationDelay: `${80 + i * 70}ms` }}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{card.title}</h3>
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{card.subtitle}</p>
-                  </div>
-                  <div
-                    className={`shrink-0 rounded-xl p-2.5 ring-1 transition-transform duration-300 ease-out group-hover:scale-105 group-hover:rotate-3 ${card.iconWrap}`}
-                  >
-                    {card.icon}
-                  </div>
-                </div>
-                <div className="relative mt-4">{card.content(insightsMetrics)}</div>
-              </div>
-            </article>
+            <GlassInsightsCard key={card.key} card={card} i={i} />
           ))}
         </div>
       </section>

@@ -1,10 +1,8 @@
 import { motion } from 'framer-motion'
-import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import { closeSidebar } from '../../features/ui/uiSlice'
 import { useLgUp } from '../../hooks/useLgUp'
-import { HelpPanel } from './HelpPanel'
 
 const nav = [
   {
@@ -36,11 +34,10 @@ const nav = [
   },
 ]
 
-export function Sidebar() {
+export function Sidebar({ helpOpen, setHelpOpen }) {
   const dispatch = useAppDispatch()
   const sidebarOpen = useAppSelector((s) => s.ui.sidebarOpen)
   const lg = useLgUp()
-  const [helpOpen, setHelpOpen] = useState(false)
 
   const linkClass = ({ isActive }) =>
     [
@@ -119,7 +116,6 @@ export function Sidebar() {
             </span>
           </motion.button>
         </div>
-        <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} />
       </motion.aside>
     </>
   )

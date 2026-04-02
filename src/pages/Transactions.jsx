@@ -20,6 +20,65 @@ import {
 import { selectIsAdmin } from '../features/user/userSlice'
 import { downloadBlob, transactionsToCsv, transactionsToJson } from '../utils/exportTransactions'
 
+function GlassTransactionsCard({ card }) {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const [isHovered, setIsHovered] = useState(false)
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    setMousePosition({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    })
+  }
+
+  return (
+    <div
+      className={`group relative overflow-hidden rounded-2xl border border-slate-100/80 bg-white p-5 shadow-[var(--shadow-card)] transition-all duration-300 hover:shadow-[var(--shadow-card-hover)] dark:border-slate-800 dark:bg-slate-900/80 ${
+        isHovered ? 'glass-transactions-hover' : ''
+      }`}
+      style={{
+        '--x': `${mousePosition.x}px`,
+        '--y': `${mousePosition.y}px`,
+      }}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      {/* Strong glass glow effect with contrasting colors */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background: `radial-gradient(circle at var(--x) var(--y), 
+            rgba(255, 255, 255, 0.3) 0%, 
+            rgba(255, 255, 255, 0.18) 15%, 
+            rgba(255, 255, 255, 0.08) 30%, 
+            rgba(59, 130, 246, 0.12) 50%, 
+            rgba(236, 72, 153, 0.06) 70%, 
+            transparent 85%)`,
+        }}
+        aria-hidden
+      />
+      {/* Additional contrasting glow */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background: `radial-gradient(circle at var(--x) var(--y), 
+            rgba(34, 197, 94, 0.1) 0%, 
+            rgba(168, 85, 247, 0.08) 25%, 
+            rgba(251, 146, 60, 0.05) 50%, 
+            transparent 75%)`,
+        }}
+        aria-hidden
+      />
+      <div className="relative">
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{card.label}</p>
+        <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-slate-100">{card.value}</p>
+      </div>
+    </div>
+  )
+}
+
 const PAGE_SIZE = 8
 
 const CATEGORY_BADGE = {
@@ -232,13 +291,7 @@ export function Transactions() {
           { label: 'Inflows', value: formatCurrencyFull(stats.in) },
           { label: 'Outflows', value: formatCurrencyFull(stats.out) },
         ].map((c) => (
-          <div
-            key={c.label}
-            className="rounded-2xl border border-slate-100/80 bg-white p-5 shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)] dark:border-slate-800 dark:bg-slate-900/80"
-          >
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{c.label}</p>
-            <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-slate-100">{c.value}</p>
-          </div>
+          <GlassTransactionsCard key={c.label} card={c} />
         ))}
       </div>
 
