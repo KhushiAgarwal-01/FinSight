@@ -1,73 +1,112 @@
-# React + TypeScript + Vite
+# FinSight - Personal Finance Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern, responsive personal finance management application built with React. Track your income, expenses, budgets, and savings goals with an intuitive dashboard featuring interactive charts and real-time insights.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Dashboard
+- **Financial Overview**: View total balance, income, expenses, and savings rate
+- **Balance Trend**: 6-month line chart showing balance progression
+- **Spending Breakdown**: Pie chart visualizing expenses by category
+- **Budget Management**: Set and monitor spending caps for different categories
 
-## React Compiler
+### Transactions
+- **Full CRUD Operations**: Add, view, edit, delete, and duplicate transactions
+- **Categorization**: Organize transactions by type (income/expense) and category
+- **Advanced Features**: Mark transactions as important or pinned
+- **Export Options**: Download transaction data as CSV or JSON
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Goals & Insights
+- **Savings Goals**: Set target amounts and track progress
+- **Financial Insights**: Analytics and metrics derived from your data
+- **Progress Tracking**: Visual indicators for goal achievement
 
-## Expanding the ESLint configuration
+### User Experience
+- **Dark Mode**: Toggle between light and dark themes
+- **Responsive Design**: Optimized for desktop and mobile devices
+- **Notifications**: In-app alerts for important financial events
+- **Role-Based Access**: Viewer and admin user roles
+- **Data Persistence**: Automatic saving of your data locally
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Tech Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **Frontend**: React 19 with modern hooks and JSX
+- **Build Tool**: Vite for fast development and optimized builds
+- **State Management**: Redux Toolkit with modular slices
+- **Routing**: React Router DOM
+- **Styling**: Tailwind CSS with custom glass-morphism effects
+- **Charts**: Recharts for data visualization
+- **Animations**: Framer Motion for smooth UI transitions
+- **Linting**: ESLint with React-specific rules
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Getting Started
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Prerequisites
+- Node.js (version ^20.19.0 || >=22.12.0)
+- npm or yarn
+
+### Installation
+
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd FinSight
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+2. Install dependencies:
+```bash
+npm install
 ```
+
+3. Start the development server:
+```bash
+npm run dev
+```
+
+4. Open [http://localhost:5173](http://localhost:5173) in your browser
+
+### Build for Production
+
+```bash
+npm run build
+```
+
+Preview the production build:
+```bash
+npm run preview
+```
+
+### Linting
+
+```bash
+npm run lint
+```
+
+## Project Structure
+
+```
+src/
+├── app/                    # Redux store, hooks, and listeners
+├── components/             # Reusable UI components
+│   ├── charts/            # Chart components
+│   ├── goals/             # Goal-related components
+│   ├── layout/            # Layout components (sidebar, navbar, etc.)
+│   └── transactions/      # Transaction management components
+├── data/                  # Mock data and constants
+├── features/              # Redux slices (transactions, budgets, etc.)
+├── pages/                 # Main page components
+└── utils/                 # Helper functions and utilities
+```
+
+## Key Concepts
+
+- **Modular Architecture**: Feature-based organization with Redux slices
+- **Responsive Design**: Mobile-first approach with Tailwind CSS
+- **Data Persistence**: Local storage integration for offline functionality
+- **Mock Data**: Development-ready sample data (easily replaceable with APIs)
+- **Accessibility**: ARIA attributes and keyboard navigation support
+
+## Contributing
+
+This is a personal project for learning and demonstration purposes. Feel free to fork and modify for your own use.
+
